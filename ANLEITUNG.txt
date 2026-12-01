@@ -1,0 +1,10 @@
+EINRICHTUNG
+1. Neues GitHub-Repository anlegen (public), z. B. "lernwerkstatt".
+2. ZIP entpacken, per Add file > Upload files den INHALT hochladen (keine .nojekyll-Datei anlegen).
+3. Settings > Pages > Deploy from a branch > main / (root) > Save.
+4. Seite: https://aquilorot-creator.github.io/REPO-NAME/
+
+APPS HINZUFÜGEN
+App als .html direkt in den passenden Ordner hochladen (z. B. polnisch-a/). Nicht index.html nennen.
+Nach der nächsten Veröffentlichung erscheint sie automatisch. Der Titel entsteht aus dem Dateinamen.
+Unterordner werden nicht durchsucht. Die YAML-Zeilen (---) am Anfang der index.html in den Ordnern erhalten.

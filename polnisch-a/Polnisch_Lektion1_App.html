@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Polnisch Lektion 1</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#fafafa;color:#222}h1{color:#b3122b;font-size:1.4em}
+.btn,nav button{padding:10px 14px;margin:3px;border:0;border-radius:8px;background:#b3122b;color:#fff;font-size:1em;cursor:pointer}nav button.off{background:#999}
+.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:40px 16px;text-align:center;font-size:1.7em;min-height:90px;cursor:pointer;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#222;border:1px solid #bbb}.ok{background:#c8f0c8!important}.bad{background:#f5c6c6!important}
+input{font-size:1.2em;padding:8px;width:60%}small{color:#666}</style></head><body>
+<h1>Polnisch – Lektion 1</h1><nav><button id="n1">Karteikarten</button><button id="n2" class="off">Quiz</button><button id="n3" class="off">Tippen</button></nav><div id="app">Lade…</div>
+<script>
+var V=[["cześć", "hallo / tschüss"], ["dzień dobry", "guten Tag"], ["dobry wieczór", "guten Abend"], ["dobranoc", "gute Nacht"], ["do widzenia", "auf Wiedersehen"], ["pa", "tschüss"], ["proszę", "bitte"], ["dziękuję", "danke"], ["przepraszam", "Entschuldigung"], ["tak", "ja"], ["nie", "nein"], ["Jak się masz?", "Wie geht's?"], ["dobrze", "gut"], ["źle", "schlecht"], ["tak sobie", "so lala"], ["Jak masz na imię?", "Wie heißt du?"], ["Mam na imię", "Ich heiße"], ["Miło mi", "Freut mich"], ["Skąd jesteś?", "Woher kommst du?"], ["Jestem z Niemiec", "Ich bin aus Deutschland"], ["Ile masz lat?", "Wie alt bist du?"], ["Mam trzynaście lat", "Ich bin 13 Jahre alt"], ["Mam szesnaście lat", "Ich bin 16 Jahre alt"], ["zero", "0"], ["jeden", "1"], ["dwa", "2"], ["trzy", "3"], ["cztery", "4"], ["pięć", "5"], ["sześć", "6"], ["siedem", "7"], ["osiem", "8"], ["dziewięć", "9"], ["dziesięć", "10"]];
+var st={};
+try{st=JSON.parse(localStorage.getItem('pl1')||'{}');}catch(e){st={};}
+function save(){try{localStorage.setItem('pl1',JSON.stringify(st));}catch(e){}}
+var app=document.getElementById('app');
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function up(i){st[i]=Math.min(5,(st[i]||0)+1);save();}
+function down(i){st[i]=Math.max(0,(st[i]||0)-1);save();}
+function pick(){var w=V.map(function(v,i){return [i,(st[i]||0)+Math.random()*2];});w.sort(function(a,b){return a[1]-b[1];});return w[Math.floor(Math.random()*8)][0];}
+function nav(m){for(var k=1;k<=3;k++){document.getElementById('n'+k).className=(k==m)?'':'off';}[null,cards,quiz,typing][m]();}
+function cards(){var i=pick(),f=false;
+app.innerHTML='<div class="card" id="c">'+V[i][0]+'</div><small>Tippen = umdrehen. Lernstufe: '+(st[i]||0)+'/5</small><br><button class="btn" id="a">Anhören</button> <button class="btn" id="k">Gewusst</button> <button class="btn" id="d">Nochmal</button>';
+var c=document.getElementById('c');c.onclick=function(){f=!f;c.textContent=f?V[i][1]:V[i][0];};
+document.getElementById('a').onclick=function(){speak(V[i][0]);};
+document.getElementById('k').onclick=function(){up(i);cards();};
+document.getElementById('d').onclick=function(){down(i);cards();};}
+var score=0,n=0;
+function quiz(){var i=pick(),dir=Math.random()<0.5,q=dir?V[i][0]:V[i][1],o=[i];
+while(o.length<4){var r=Math.floor(Math.random()*V.length);if(o.indexOf(r)<0)o.push(r);}
+o.sort(function(){return Math.random()-0.5;});
+var h='<p>Punkte: '+score+' / '+n+'</p><div class="card" style="cursor:default">'+q+'</div>';
+o.forEach(function(j){h+='<button class="btn opt" data-j="'+j+'">'+(dir?V[j][1]:V[j][0])+'</button>';});
+h+='<button class="btn" id="nx" style="display:none">Weiter</button>';app.innerHTML=h;
+var bs=app.querySelectorAll('.opt');
+for(var x=0;x<bs.length;x++){(function(b){b.onclick=function(){n++;var ok=(+b.getAttribute('data-j'))==i;if(ok){score++;up(i);}else{down(i);}
+for(var y=0;y<bs.length;y++){bs[y].disabled=true;if((+bs[y].getAttribute('data-j'))==i)bs[y].classList.add('ok');}
+if(!ok)b.classList.add('bad');speak(V[i][0]);var nx=document.getElementById('nx');nx.style.display='';nx.onclick=quiz;};})(bs[x]);}}
+function norm(s){return s.toLowerCase().replace(/[.?!]/g,'').trim();}
+function typing(){var i=pick();
+app.innerHTML='<div class="card" style="cursor:default">'+V[i][1]+'</div><input id="in" autocomplete="off" placeholder="auf Polnisch"> <button class="btn" id="go">Prüfen</button><p id="fb"></p><small>Sonderzeichen: ą ę ł ó ś ć ń ź ż</small>';
+var inp=document.getElementById('in');inp.focus();
+function chk(){var ok=norm(inp.value)==norm(V[i][0]);document.getElementById('fb').innerHTML=ok?'Richtig!':'Falsch. Richtig: <b>'+V[i][0]+'</b>';if(ok)up(i);else down(i);speak(V[i][0]);setTimeout(typing,ok?900:2500);}
+document.getElementById('go').onclick=chk;inp.onkeydown=function(e){if(e.key=='Enter')chk();};}
+document.getElementById('n1').onclick=function(){nav(1);};
+document.getElementById('n2').onclick=function(){nav(2);};
+document.getElementById('n3').onclick=function(){nav(3);};
+nav(1);
+</script></body></html>
